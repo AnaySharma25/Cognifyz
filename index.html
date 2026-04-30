@@ -1,0 +1,495 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#app{font-family:var(--font-sans);min-height:600px;background:#0a0a1a;color:#fff;border-radius:16px;overflow:hidden;position:relative}
+.screen{display:none;flex-direction:column;align-items:center;min-height:600px;padding:2rem 1.5rem;animation:fadeIn 0.3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stars{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%}
+.content{position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto}
+
+.logo-wrap{text-align:center;margin-bottom:2rem;margin-top:1rem}
+.logo-icon{width:72px;height:72px;border-radius:20px;background:#7F77DD;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:32px}
+.logo-title{font-size:28px;font-weight:500;letter-spacing:-0.5px;color:#fff}
+.logo-sub{font-size:14px;color:#9999bb;margin-top:6px}
+
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:1.5rem}
+.cat-card{background:#13132a;border:1px solid #2a2a50;border-radius:14px;padding:1.25rem 1rem;cursor:pointer;text-align:left;transition:border-color 0.15s,background 0.15s;display:flex;align-items:center;gap:12px}
+.cat-card:hover{background:#1a1a35;border-color:#534AB7}
+.cat-card.selected{background:#1a1a35;border-color:#7F77DD;border-width:2px}
+.cat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cat-name{font-size:14px;font-weight:500;color:#fff}
+.cat-count{font-size:12px;color:#6666aa;margin-top:2px}
+
+.diff-row{display:flex;gap:10px;width:100%;margin-bottom:1.5rem}
+.diff-btn{flex:1;padding:0.6rem;border:1px solid #2a2a50;border-radius:10px;background:#13132a;color:#9999bb;font-size:13px;cursor:pointer;transition:all 0.15s;text-align:center}
+.diff-btn:hover{border-color:#534AB7;color:#fff}
+.diff-btn.selected{border-color:#7F77DD;border-width:2px;color:#fff;background:#1a1a35}
+
+.start-btn{width:100%;padding:1rem;border-radius:12px;background:#7F77DD;color:#fff;font-size:16px;font-weight:500;border:none;cursor:pointer;transition:background 0.15s,transform 0.1s}
+.start-btn:hover{background:#534AB7}
+.start-btn:active{transform:scale(0.98)}
+.start-btn:disabled{background:#2a2a50;color:#555;cursor:default}
+
+.hud{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:1.25rem}
+.hud-pill{background:#13132a;border:1px solid #2a2a50;border-radius:99px;padding:6px 14px;font-size:13px;color:#9999bb;display:flex;align-items:center;gap:6px}
+.hud-pill span{color:#fff;font-weight:500}
+.score-live{font-size:22px;font-weight:500;color:#7F77DD}
+
+.timer-ring{position:relative;width:52px;height:52px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring .t-bg{fill:none;stroke:#2a2a50;stroke-width:4}
+.timer-ring .t-fg{fill:none;stroke:#7F77DD;stroke-width:4;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:500;color:#fff}
+
+.pbar-wrap{width:100%;height:4px;background:#1a1a35;border-radius:99px;margin-bottom:1.5rem;overflow:hidden}
+.pbar{height:4px;background:#7F77DD;border-radius:99px;transition:width 0.5s ease}
+
+.q-card{background:#13132a;border:1px solid #2a2a50;border-radius:16px;padding:1.5rem;width:100%;margin-bottom:1rem}
+.q-meta{font-size:12px;color:#6666aa;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.05em}
+.q-text{font-size:17px;font-weight:500;line-height:1.5;color:#fff}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-bottom:1rem}
+.opt-btn{background:#13132a;border:1px solid #2a2a50;border-radius:12px;padding:0.85rem 1rem;font-size:14px;color:#cccce8;cursor:pointer;text-align:left;transition:all 0.15s;display:flex;align-items:center;gap:10px;line-height:1.4}
+.opt-btn:hover:not(:disabled){background:#1a1a35;border-color:#534AB7;color:#fff}
+.opt-key{min-width:24px;height:24px;border-radius:6px;border:1px solid #3a3a60;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;color:#6666aa;flex-shrink:0}
+.opt-btn.correct{background:#0d2a1a;border-color:#3B6D11;border-width:2px;color:#97C459}
+.opt-btn.correct .opt-key{border-color:#3B6D11;color:#97C459}
+.opt-btn.wrong{background:#2a0d0d;border-color:#A32D2D;border-width:2px;color:#F09595}
+.opt-btn.wrong .opt-key{border-color:#A32D2D;color:#F09595}
+.opt-btn.reveal{background:#0d1e2a;border-color:#185FA5;color:#85B7EB}
+.opt-btn.dim{opacity:0.35}
+.opt-btn:disabled{cursor:default}
+
+.fb-bar{min-height:40px;display:flex;align-items:center;gap:10px;width:100%;margin-bottom:0.75rem}
+.fb-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.fb-txt{font-size:13px;color:#9999bb;line-height:1.4}
+
+.next-btn{width:100%;padding:0.75rem;border-radius:10px;border:1px solid #2a2a50;background:#1a1a35;color:#fff;font-size:14px;cursor:pointer;transition:all 0.15s}
+.next-btn:hover{border-color:#7F77DD;background:#20203a}
+.next-btn:disabled{opacity:0.3;cursor:default}
+
+.streak-banner{display:none;width:100%;text-align:center;padding:8px;border-radius:10px;background:#1a1a0d;border:1px solid #854F0B;color:#EF9F27;font-size:13px;margin-bottom:10px}
+
+.result-hero{text-align:center;margin-bottom:1.5rem;margin-top:1rem}
+.trophy{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 1rem}
+.trophy.gold{background:#412402;border:2px solid #BA7517}
+.trophy.silver{background:#2a2a2a;border:2px solid #888780}
+.trophy.bronze{background:#2a1a0d;border:2px solid #854F0B}
+.trophy.plain{background:#13132a;border:2px solid #2a2a50}
+.result-title{font-size:24px;font-weight:500;color:#fff;margin-bottom:6px}
+.result-msg{font-size:14px;color:#9999bb;line-height:1.5}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin-bottom:1.5rem}
+.stat-card{background:#13132a;border:1px solid #2a2a50;border-radius:12px;padding:0.85rem 0.5rem;text-align:center}
+.stat-val{font-size:22px;font-weight:500;color:#fff}
+.stat-label{font-size:11px;color:#6666aa;margin-top:3px}
+
+.review-list{width:100%;margin-bottom:1.5rem}
+.review-item{background:#13132a;border:1px solid #2a2a50;border-radius:10px;padding:0.75rem 1rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
+.review-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.review-dot.ok{background:#0d2a1a;color:#97C459}
+.review-dot.no{background:#2a0d0d;color:#F09595}
+.review-q{font-size:13px;color:#cccce8;line-height:1.4}
+.review-ans{font-size:12px;margin-top:3px}
+
+.btn-row{display:flex;gap:10px;width:100%;margin-top:0.5rem}
+.btn-sec{flex:1;padding:0.75rem;border-radius:10px;border:1px solid #2a2a50;background:#13132a;color:#cccce8;font-size:14px;cursor:pointer;transition:all 0.15s;text-align:center}
+.btn-sec:hover{border-color:#534AB7;color:#fff;background:#1a1a35}
+.btn-pri{flex:1;padding:0.75rem;border-radius:10px;border:none;background:#7F77DD;color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s}
+.btn-pri:hover{background:#534AB7}
+
+.leaderboard{width:100%;margin-bottom:1.5rem}
+.lb-row{display:flex;align-items:center;gap:12px;padding:0.75rem 1rem;border-bottom:1px solid #1a1a2e}
+.lb-rank{width:28px;text-align:center;font-size:13px;font-weight:500;color:#6666aa}
+.lb-rank.top{color:#EF9F27}
+.lb-name{flex:1;font-size:14px;color:#fff}
+.lb-pts{font-size:14px;font-weight:500;color:#7F77DD}
+.lb-badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#1a1a35;color:#9999bb}
+.lb-row.highlight{background:#1a1a35;border-radius:10px;border-color:transparent}
+
+.home-stats{display:flex;gap:16px;justify-content:center;margin-top:1.5rem;flex-wrap:wrap}
+.hs-item{text-align:center}
+.hs-val{font-size:20px;font-weight:500;color:#7F77DD}
+.hs-lbl{font-size:12px;color:#6666aa;margin-top:2px}
+</style>
+
+<div id="app">
+  <div class="stars" id="stars"></div>
+
+  <div class="screen active" id="home-screen">
+    <div class="content">
+      <div class="logo-wrap">
+        <div class="logo-icon">&#9889;</div>
+        <div class="logo-title">Brain Blitz</div>
+        <div class="logo-sub">Cognifyz Quiz Challenge</div>
+      </div>
+
+      <div style="font-size:13px;color:#6666aa;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">Choose category</div>
+      <div class="category-grid" id="cat-grid">
+        <div class="cat-card selected" data-cat="0" onclick="selectCat(0)">
+          <div class="cat-icon" style="background:#1a1a35">&#127758;</div>
+          <div><div class="cat-name">Science</div><div class="cat-count">10 questions</div></div>
+        </div>
+        <div class="cat-card" data-cat="1" onclick="selectCat(1)">
+          <div class="cat-icon" style="background:#1a2a1a">&#127758;</div>
+          <div><div class="cat-name">Geography</div><div class="cat-count">10 questions</div></div>
+        </div>
+        <div class="cat-card" data-cat="2" onclick="selectCat(2)">
+          <div class="cat-icon" style="background:#2a1a0d">&#128218;</div>
+          <div><div class="cat-name">History</div><div class="cat-count">10 questions</div></div>
+        </div>
+        <div class="cat-card" data-cat="3" onclick="selectCat(3)">
+          <div class="cat-icon" style="background:#2a0d2a">&#128187;</div>
+          <div><div class="cat-name">Technology</div><div class="cat-count">10 questions</div></div>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:#6666aa;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">Difficulty</div>
+      <div class="diff-row">
+        <div class="diff-btn selected" data-d="easy" onclick="selectDiff('easy')">Easy</div>
+        <div class="diff-btn" data-d="medium" onclick="selectDiff('medium')">Medium</div>
+        <div class="diff-btn" data-d="hard" onclick="selectDiff('hard')">Hard</div>
+      </div>
+
+      <button class="start-btn" onclick="startGame()">Start game &#8594;</button>
+
+      <div class="home-stats" id="home-stats">
+        <div class="hs-item"><div class="hs-val" id="hs-played">0</div><div class="hs-lbl">games played</div></div>
+        <div class="hs-item"><div class="hs-val" id="hs-best">--</div><div class="hs-lbl">best score</div></div>
+        <div class="hs-item"><div class="hs-val" id="hs-streak">0</div><div class="hs-lbl">best streak</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="game-screen">
+    <div class="content">
+      <div class="hud">
+        <div class="hud-pill" onclick="goHome()" style="cursor:pointer">&#8592; Home</div>
+        <div class="score-live" id="live-score">0</div>
+        <div class="timer-ring">
+          <svg width="52" height="52" viewBox="0 0 52 52">
+            <circle class="t-bg" cx="26" cy="26" r="22"/>
+            <circle class="t-fg" id="timer-circle" cx="26" cy="26" r="22"/>
+          </svg>
+          <div class="timer-val" id="timer-val">15</div>
+        </div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar" id="pbar" style="width:10%"></div></div>
+      <div class="streak-banner" id="streak-banner">&#128293; Streak x<span id="streak-num">2</span>! Bonus points!</div>
+      <div class="q-card">
+        <div class="q-meta" id="q-meta">Q1 of 10 &bull; Science</div>
+        <div class="q-text" id="q-text">Loading...</div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div class="fb-bar"><div class="fb-dot" id="fb-dot"></div><span class="fb-txt" id="fb-txt"></span></div>
+      <button class="next-btn" id="next-btn" disabled onclick="nextQ()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <div class="screen" id="result-screen">
+    <div class="content">
+      <div class="result-hero">
+        <div class="trophy" id="trophy">&#127942;</div>
+        <div class="result-title" id="res-title">Quiz Complete!</div>
+        <div class="result-msg" id="res-msg">Great effort!</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="rs-score">0</div><div class="stat-label">score</div></div>
+        <div class="stat-card"><div class="stat-val" id="rs-correct">0</div><div class="stat-label">correct</div></div>
+        <div class="stat-card"><div class="stat-val" id="rs-acc">0%</div><div class="stat-label">accuracy</div></div>
+        <div class="stat-card"><div class="stat-val" id="rs-streak">0</div><div class="stat-label">best streak</div></div>
+      </div>
+      <div style="font-size:13px;color:#6666aa;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">Leaderboard</div>
+      <div class="leaderboard" id="leaderboard"></div>
+      <div style="font-size:13px;color:#6666aa;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">Review answers</div>
+      <div class="review-list" id="review-list"></div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="goHome()">&#8962; Home</button>
+        <button class="btn-pri" onclick="startGame()">Play again &#8594;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = {
+  0:[
+    {q:"What is the powerhouse of the cell?",opts:["Mitochondria","Nucleus","Ribosome","Golgi body"],ans:0,exp:"Mitochondria produce ATP via cellular respiration."},
+    {q:"What is the chemical formula of water?",opts:["H2O","CO2","O2","H2O2"],ans:0,exp:"Water is two hydrogen atoms bonded to one oxygen atom."},
+    {q:"How many bones are in an adult human body?",opts:["206","210","196","230"],ans:0,exp:"Adults have 206 bones; babies start with around 270."},
+    {q:"Which planet is closest to the Sun?",opts:["Venus","Earth","Mercury","Mars"],ans:2,exp:"Mercury orbits just 57.9 million km from the Sun."},
+    {q:"What gas do plants absorb from the air?",opts:["Oxygen","Nitrogen","Carbon dioxide","Argon"],ans:2,exp:"Plants absorb CO2 and release oxygen during photosynthesis."},
+    {q:"What is the speed of light (approx)?",opts:["300,000 km/s","150,000 km/s","500,000 km/s","1,000,000 km/s"],ans:0,exp:"Light travels ~299,792 km/s in a vacuum."},
+    {q:"Which element has symbol 'Au'?",opts:["Silver","Gold","Copper","Iron"],ans:1,exp:"'Au' comes from the Latin word 'Aurum' meaning gold."},
+    {q:"What is the largest organ of the human body?",opts:["Liver","Brain","Skin","Lung"],ans:2,exp:"Skin covers about 1.7-2 m2 and weighs around 4 kg."},
+    {q:"At what temperature does water boil (sea level)?",opts:["90°C","100°C","110°C","80°C"],ans:1,exp:"Water boils at exactly 100°C at standard atmospheric pressure."},
+    {q:"What force keeps planets in orbit?",opts:["Magnetism","Friction","Gravity","Electricity"],ans:2,exp:"Gravity is the attractive force between all masses in the universe."}
+  ],
+  1:[
+    {q:"What is the capital of Australia?",opts:["Sydney","Melbourne","Perth","Canberra"],ans:3,exp:"Canberra has been Australia's capital since 1913."},
+    {q:"Which is the largest ocean?",opts:["Atlantic","Indian","Arctic","Pacific"],ans:3,exp:"The Pacific Ocean covers more than 165 million km2."},
+    {q:"Which country has the most natural lakes?",opts:["Russia","USA","Finland","Canada"],ans:3,exp:"Canada has over 2 million lakes — more than any other country."},
+    {q:"What is the longest river in the world?",opts:["Amazon","Yangtze","Mississippi","Nile"],ans:3,exp:"The Nile stretches approximately 6,650 km through northeastern Africa."},
+    {q:"Which continent is the Sahara Desert in?",opts:["Asia","Australia","South America","Africa"],ans:3,exp:"The Sahara is the world's largest hot desert in northern Africa."},
+    {q:"How many countries are in the world?",opts:["185","193","201","210"],ans:1,exp:"The United Nations recognises 193 member states."},
+    {q:"Which mountain is the tallest on Earth?",opts:["K2","Kangchenjunga","Everest","Lhotse"],ans:2,exp:"Mount Everest stands 8,848 m above sea level."},
+    {q:"What is the smallest country in the world?",opts:["Monaco","San Marino","Liechtenstein","Vatican City"],ans:3,exp:"Vatican City covers just 0.44 km2 within Rome, Italy."},
+    {q:"Which country has the largest population?",opts:["USA","India","China","Russia"],ans:1,exp:"India surpassed China in 2023 to become the world's most populous country."},
+    {q:"What ocean is the Bermuda Triangle in?",opts:["Pacific","Indian","Arctic","Atlantic"],ans:3,exp:"The Bermuda Triangle lies in the North Atlantic Ocean."}
+  ],
+  2:[
+    {q:"Who wrote 'Romeo and Juliet'?",opts:["Dickens","Tolstoy","Shakespeare","Austen"],ans:2,exp:"Shakespeare wrote the play in the 1590s."},
+    {q:"In which year did WWII end?",opts:["1943","1944","1945","1946"],ans:2,exp:"WWII ended in 1945 — V-E Day May 8, V-J Day Sep 2."},
+    {q:"Who was the first person to walk on the Moon?",opts:["Buzz Aldrin","Yuri Gagarin","Neil Armstrong","John Glenn"],ans:2,exp:"Neil Armstrong stepped onto the Moon on July 21, 1969."},
+    {q:"The Great Wall of China was primarily built by which dynasty?",opts:["Han","Tang","Qin","Ming"],ans:3,exp:"Most of the visible wall today was built during the Ming Dynasty."},
+    {q:"Which empire was ruled by Julius Caesar?",opts:["Greek","Roman","Persian","Ottoman"],ans:1,exp:"Julius Caesar was a Roman general and statesman of the Roman Republic."},
+    {q:"In which year did India gain independence?",opts:["1945","1947","1950","1952"],ans:1,exp:"India became independent from British rule on 15 August 1947."},
+    {q:"Who painted the Mona Lisa?",opts:["Michelangelo","Raphael","Donatello","Leonardo da Vinci"],ans:3,exp:"Da Vinci painted the Mona Lisa between 1503 and 1519."},
+    {q:"Which ancient wonder was located in Alexandria?",opts:["Hanging Gardens","Colossus of Rhodes","Lighthouse","Statue of Zeus"],ans:2,exp:"The Lighthouse of Alexandria was one of the tallest man-made structures for centuries."},
+    {q:"Who was the first President of the USA?",opts:["Abraham Lincoln","Thomas Jefferson","John Adams","George Washington"],ans:3,exp:"George Washington served as the first President from 1789 to 1797."},
+    {q:"The French Revolution began in which year?",opts:["1776","1789","1804","1815"],ans:1,exp:"The storming of the Bastille on 14 July 1789 marked the start of the Revolution."}
+  ],
+  3:[
+    {q:"What does CPU stand for?",opts:["Central Processing Unit","Computer Power Unit","Core Processing Utility","Central Program Updater"],ans:0,exp:"The CPU is the primary component that executes instructions."},
+    {q:"Who co-founded Apple Inc.?",opts:["Bill Gates","Elon Musk","Steve Jobs","Mark Zuckerberg"],ans:2,exp:"Steve Jobs, Steve Wozniak, and Ronald Wayne founded Apple in 1976."},
+    {q:"What does HTML stand for?",opts:["Hyper Text Markup Language","High Text Machine Learning","Hyper Transfer Markup Logic","Hard Text Markup Language"],ans:0,exp:"HTML is the standard language for creating web pages."},
+    {q:"What year was the first iPhone released?",opts:["2005","2006","2007","2008"],ans:2,exp:"Apple released the original iPhone on June 29, 2007."},
+    {q:"Which company makes the Android operating system?",opts:["Apple","Microsoft","Amazon","Google"],ans:3,exp:"Google acquired Android Inc. in 2005 and released it publicly in 2008."},
+    {q:"What does RAM stand for?",opts:["Random Access Memory","Read And Modify","Rapid Access Module","Random Array Memory"],ans:0,exp:"RAM is the fast, temporary memory that a computer uses while running."},
+    {q:"Which programming language was created by Guido van Rossum?",opts:["Java","Ruby","Python","Swift"],ans:2,exp:"Guido van Rossum created Python in 1991, named after Monty Python."},
+    {q:"What does 'www' stand for?",opts:["World Web Work","Wide World Web","World Wide Web","Web Work World"],ans:2,exp:"Tim Berners-Lee invented the World Wide Web in 1989."},
+    {q:"How many bits are in a byte?",opts:["4","16","2","8"],ans:3,exp:"A byte consists of 8 bits and can represent 256 different values."},
+    {q:"Which company developed the Windows operating system?",opts:["IBM","Apple","Dell","Microsoft"],ans:3,exp:"Microsoft released Windows 1.0 in November 1985."}
+  ]
+};
+
+const DIFF_TIME = {easy:20, medium:15, hard:10};
+const DIFF_MULT = {easy:1, medium:1.5, hard:2};
+const CATS = ["Science","Geography","History","Technology"];
+const KEYS = ['A','B','C','D'];
+
+let selCat=0, selDiff='easy', curQ=0, score=0, qs=[], answered=false;
+let timerID=null, timeLeft=0, streak=0, bestStreak=0;
+let history=[], sessionResults=[];
+let gamesPlayed=0, globalBest=0, globalBestStreak=0;
+
+function genStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;opacity:${Math.random()*0.6+0.1}`;
+    c.appendChild(s);
+  }
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active')});
+  document.getElementById(id).classList.add('active');
+}
+
+function selectCat(i){
+  selCat=i;
+  document.querySelectorAll('.cat-card').forEach((c,j)=>c.classList.toggle('selected',j===i));
+}
+
+function selectDiff(d){
+  selDiff=d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('selected',b.dataset.d===d));
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startGame(){
+  qs=shuffle(ALL_QUESTIONS[selCat]);
+  curQ=0; score=0; streak=0; bestStreak=0; history=[];
+  document.getElementById('live-score').textContent='0';
+  document.getElementById('streak-banner').style.display='none';
+  show('game-screen');
+  renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  const q=qs[curQ];
+  document.getElementById('q-meta').textContent=`Q${curQ+1} of 10 \u2022 ${CATS[selCat]} \u2022 ${selDiff.charAt(0).toUpperCase()+selDiff.slice(1)}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('pbar').style.width=`${(curQ+1)*10}%`;
+  document.getElementById('fb-dot').textContent='';
+  document.getElementById('fb-dot').style.background='';
+  document.getElementById('fb-txt').textContent='';
+  document.getElementById('next-btn').disabled=true;
+
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.innerHTML=`<span class="opt-key">${KEYS[i]}</span><span>${o}</span>`;
+    b.onclick=()=>pick(i,b);
+    opts.appendChild(b);
+  });
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerID);
+  timeLeft=DIFF_TIME[selDiff];
+  const circ=document.getElementById('timer-circle');
+  const total=138;
+  circ.style.stroke='#7F77DD';
+  updateTimer(circ,total);
+  timerID=setInterval(()=>{
+    timeLeft--;
+    updateTimer(circ,total);
+    if(timeLeft<=5) circ.style.stroke='#E24B4A';
+    if(timeLeft<=0){clearInterval(timerID);timeOut();}
+  },1000);
+}
+
+function updateTimer(circ,total){
+  const max=DIFF_TIME[selDiff];
+  circ.style.strokeDashoffset=String(total-(total*(timeLeft/max)));
+  document.getElementById('timer-val').textContent=String(timeLeft);
+}
+
+function timeOut(){
+  answered=true;
+  const q=qs[curQ];
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('reveal');
+    else b.classList.add('dim');
+  });
+  streak=0;
+  const dot=document.getElementById('fb-dot');
+  dot.textContent='!';
+  dot.style.background='#412402';
+  dot.style.color='#EF9F27';
+  document.getElementById('fb-txt').textContent='Time\'s up! '+q.exp;
+  document.getElementById('next-btn').disabled=false;
+  history.push({q:q.q,correct:false,correctAns:q.opts[q.ans]});
+}
+
+function pick(chosen,btn){
+  if(answered) return;
+  answered=true;
+  clearInterval(timerID);
+  const q=qs[curQ];
+  const allBtns=document.querySelectorAll('.opt-btn');
+  allBtns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===chosen&&chosen!==q.ans) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  const dot=document.getElementById('fb-dot');
+  const txt=document.getElementById('fb-txt');
+
+  if(chosen===q.ans){
+    streak++;
+    if(streak>bestStreak) bestStreak=streak;
+    const bonus=Math.floor(10*DIFF_MULT[selDiff]*(streak>=3?1.5:1));
+    score+=bonus;
+    document.getElementById('live-score').textContent=String(score);
+    dot.textContent='\u2713';
+    dot.style.background='#0d2a1a';
+    dot.style.color='#97C459';
+    txt.textContent=`+${bonus} pts! `+q.exp;
+    if(streak>=2){
+      document.getElementById('streak-num').textContent=String(streak);
+      document.getElementById('streak-banner').style.display='block';
+    }
+    history.push({q:q.q,correct:true,correctAns:q.opts[q.ans]});
+  } else {
+    streak=0;
+    document.getElementById('streak-banner').style.display='none';
+    dot.textContent='\u2717';
+    dot.style.background='#2a0d0d';
+    dot.style.color='#F09595';
+    txt.textContent='Not quite. '+q.exp;
+    history.push({q:q.q,correct:false,correctAns:q.opts[q.ans]});
+  }
+
+  const nb=document.getElementById('next-btn');
+  nb.textContent=curQ<9?'Next \u2192':'See results \u2192';
+  nb.disabled=false;
+}
+
+function nextQ(){
+  if(curQ<9){curQ++;document.getElementById('streak-banner').style.display='none';renderQ();}
+  else showResult();
+}
+
+function showResult(){
+  gamesPlayed++;
+  if(score>globalBest) globalBest=score;
+  if(bestStreak>globalBestStreak) globalBestStreak=bestStreak;
+  updateHomeStats();
+
+  const correct=history.filter(h=>h.correct).length;
+  const acc=Math.round((correct/10)*100);
+
+  document.getElementById('rs-score').textContent=String(score);
+  document.getElementById('rs-correct').textContent=String(correct);
+  document.getElementById('rs-acc').textContent=acc+'%';
+  document.getElementById('rs-streak').textContent=String(bestStreak);
+
+  const t=document.getElementById('trophy');
+  const title=document.getElementById('res-title');
+  const msg=document.getElementById('res-msg');
+  if(acc===100){t.className='trophy gold';t.textContent='\u2605';title.textContent='Perfect score!';msg.textContent='Flawless. Every answer correct — you\'re a true Brain Blitz master!';}
+  else if(acc>=80){t.className='trophy silver';t.textContent='\u2764';title.textContent='Excellent work!';msg.textContent=`${correct}/10 answers correct. Outstanding performance!`;}
+  else if(acc>=60){t.className='trophy bronze';t.textContent='\u2713';title.textContent='Good job!';msg.textContent=`${correct}/10 correct. Solid effort — keep practising to reach the top!`;}
+  else{t.className='trophy plain';t.textContent='\u2019';title.textContent='Keep going!';msg.textContent=`${correct}/10 correct. Don't give up — each game makes you smarter!`;}
+
+  const lbData=[
+    {name:'NeuroNinja',pts:980,cat:'Science'},
+    {name:'QuizMaster',pts:870,cat:'Geography'},
+    {name:'BrainStorm',pts:820,cat:'History'},
+    {name:'You',pts:score,cat:CATS[selCat],you:true},
+    {name:'TechWiz',pts:610,cat:'Technology'},
+  ];
+  lbData.sort((a,b)=>b.pts-a.pts);
+  const lb=document.getElementById('leaderboard');
+  lb.innerHTML='';
+  lbData.forEach((e,i)=>{
+    const row=document.createElement('div');
+    row.className='lb-row'+(e.you?' highlight':'');
+    row.innerHTML=`<div class="lb-rank${i<3?' top':''}">${i+1}</div><div class="lb-name">${e.name}</div><div class="lb-badge">${e.cat}</div><div class="lb-pts">${e.pts}</div>`;
+    lb.appendChild(row);
+  });
+
+  const rl=document.getElementById('review-list');
+  rl.innerHTML='';
+  history.forEach((h,i)=>{
+    const d=document.createElement('div');
+    d.className='review-item';
+    d.innerHTML=`<div class="review-dot ${h.correct?'ok':'no'}">${h.correct?'\u2713':'\u2717'}</div><div><div class="review-q">Q${i+1}: ${h.q}</div><div class="review-ans" style="color:${h.correct?'#97C459':'#F09595'}">${h.correct?'Correct':'Wrong — Answer: '+h.correctAns}</div></div>`;
+    rl.appendChild(d);
+  });
+
+  show('result-screen');
+}
+
+function goHome(){
+  clearInterval(timerID);
+  show('home-screen');
+}
+
+function updateHomeStats(){
+  document.getElementById('hs-played').textContent=String(gamesPlayed);
+  document.getElementById('hs-best').textContent=globalBest>0?String(globalBest):'--';
+  document.getElementById('hs-streak').textContent=String(globalBestStreak);
+}
+
+genStars();
+</script>
